@@ -1,0 +1,60 @@
+services:
+    caddy:
+        image: docker.io/library/caddy:alpine
+        container_name: caddy
+        restart: always
+        environment:
+            DOMAIN: ${DOMAIN}
+            APP_DOMAIN: ${APP_DOMAIN}
+        ports:
+            - "80:80"
+            - "443:443"
+        volumes:
+            - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+            - ./caddy/site:/srv/portfolio:ro
+            - caddy_data:/data
+            - caddy_config:/config
+        depends_on:
+            - wordpress
+        networks:
+            - web
+
+    wordpress:
+        image: docker.io/library/wordpress:php8.3-apache
+        container_name: wordpress
+        restart: always
+        environment:
+            WORDPRESS_DB_HOST: mariadb
+            WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+            WORDPRESS_DB_USER: ${MYSQL_USER}
+            WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+        volumes:
+            - wp_content:/var/www/html/wp-content
+        depends_on:
+            - mariadb
+        networks:
+            - web
+
+    mariadb:
+        image: docker.io/library/mariadb:11
+        container_name: mariadb
+        restart: always
+        environment:
+            MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+            MYSQL_DATABASE: ${MYSQL_DATABASE}
+            MYSQL_USER: ${MYSQL_USER}
+            MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+        volumes:
+            - mariadb_data:/var/lib/mysql
+        networks:
+            - web
+# no ports published — DB reachable only inside the 'web' network
+
+volumes:
+    caddy_data:
+    caddy_config:
+    wp_content:
+    mariadb_data:
+
+networks:
+    web:

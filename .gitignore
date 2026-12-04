@@ -1,0 +1,11 @@
+# secrets — database credentials, never commit
+.env
+*.env
+
+# editor / OS noise
+*.swp
+*~
+.DS_Store
+
+# site content — deployed privately, not part of the infra repo
+caddy/site/

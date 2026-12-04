@@ -1,0 +1,8 @@
+{$DOMAIN} {
+    root * /srv/portfolio
+    file_server
+}
+
+{$APP_DOMAIN} {
+    reverse_proxy wordpress:80
+}
